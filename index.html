@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resume Tailor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #12151c;
+    --panel: #1a1f29;
+    --panel-line: #2a3140;
+    --paper: #f6f1e4;
+    --paper-line: #e2d9c2;
+    --ink: #e9e7de;
+    --muted: #838ba0;
+    --gold: #c99a3c;
+    --gold-dim: #8a6c2c;
+    --ok: #6fa287;
+    --err: #c96a4c;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+  }
+
+  header {
+    padding: 2.5rem 2rem 1.5rem;
+    border-bottom: 1px solid var(--panel-line);
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+  }
+
+  header .mark {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 1.9rem;
+    letter-spacing: -0.02em;
+  }
+
+  header .mark span { color: var(--gold); }
+
+  header .tag {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--panel-line);
+    min-height: calc(100vh - 96px);
+  }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .col {
+    background: var(--panel);
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .field label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .jd-toggle {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .jd-toggle button {
+    flex: 1;
+    background: transparent;
+    border: 1px solid var(--panel-line);
+    color: var(--muted);
+    padding: 0.45rem 0.6rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.15s ease;
+  }
+
+  .jd-toggle button.active {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  textarea {
+    width: 100%;
+    background: #0f1319;
+    border: 1px solid var(--panel-line);
+    border-radius: 6px;
+    color: var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    padding: 0.9rem;
+    resize: vertical;
+    min-height: 140px;
+    line-height: 1.5;
+  }
+
+  textarea:focus, input:focus, select:focus {
+    outline: 2px solid var(--gold);
+    outline-offset: 1px;
+  }
+
+  #resumeInput { min-height: 320px; }
+
+  input[type="file"] {
+    width: 100%;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+  }
+
+  .row {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  select {
+    background: #0f1319;
+    border: 1px solid var(--panel-line);
+    color: var(--ink);
+    padding: 0.5rem 0.7rem;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+  }
+
+  .stamp-btn {
+    margin-top: auto;
+    background: var(--gold);
+    color: #14171d;
+    border: none;
+    padding: 0.9rem 1.4rem;
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+
+  .stamp-btn:hover:not(:disabled) { background: #dbad4d; }
+  .stamp-btn:active:not(:disabled) { transform: scale(0.98); }
+  .stamp-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+    min-height: 1.2em;
+  }
+  .status.error { color: var(--err); }
+  .status.ok { color: var(--ok); }
+
+  /* Output pane — styled like a sheet of paper */
+  .output-col {
+    background: var(--paper);
+    color: #2a2620;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .output-col .field label { color: #8a7f5f; }
+
+  .output-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .output-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .output-actions button {
+    background: transparent;
+    border: 1px solid var(--paper-line);
+    color: #5c5540;
+    padding: 0.4rem 0.7rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .output-actions button:hover { border-color: var(--gold-dim); color: var(--gold-dim); }
+
+  pre#outputCode {
+    flex: 1;
+    background: #fffdf7;
+    border: 1px solid var(--paper-line);
+    border-radius: 6px;
+    padding: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-y: auto;
+    min-height: 400px;
+    margin: 0;
+  }
+
+  .empty-state {
+    color: #a89f80;
+    font-style: italic;
+  }
+
+  .stamp {
+    position: absolute;
+    top: 1.75rem;
+    right: 1.75rem;
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ok);
+    border: 2px solid var(--ok);
+    border-radius: 999px;
+    padding: 0.3rem 0.8rem;
+    transform: rotate(-6deg) scale(0);
+    opacity: 0;
+    transition: transform 0.35s cubic-bezier(.34,1.56,.64,1), opacity 0.35s ease;
+  }
+
+  .stamp.show {
+    transform: rotate(-6deg) scale(1);
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="mark">Resume<span>Tailor</span></div>
+  <div class="tag">JD in → tailored .tex out</div>
+</header>
+
+<main>
+  <div class="col">
+    <div class="field">
+      <label>Job description</label>
+      <div class="jd-toggle">
+        <button type="button" id="tabText" class="active">Paste text</button>
+        <button type="button" id="tabPdf">Upload PDF</button>
+      </div>
+      <textarea id="jdText" placeholder="Paste the job description here..."></textarea>
+      <input type="file" id="jdPdf" accept="application/pdf" style="display:none;">
+    </div>
+
+    <div class="field" style="flex:1; display:flex; flex-direction:column;">
+      <label>Resume (LaTeX source)</label>
+      <textarea id="resumeInput" placeholder="Paste your .tex resume source here..."></textarea>
+    </div>
+
+    <div class="row">
+      <div class="field" style="flex:1;">
+        <label>Model</label>
+        <select id="modelSelect">
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="stamp-btn" id="tailorBtn">Tailor resume →</button>
+    <div class="status" id="statusLine"></div>
+  </div>
+
+  <div class="col output-col">
+    <div class="stamp" id="stampBadge">Tailored</div>
+    <div class="output-head">
+      <div class="field" style="margin-bottom:0;">
+        <label>Tailored .tex output</label>
+      </div>
+      <div class="output-actions">
+        <button type="button" id="copyBtn">Copy</button>
+        <button type="button" id="downloadBtn">Download .tex</button>
+      </div>
+    </div>
+    <pre id="outputCode"><span class="empty-state">Your tailored LaTeX will appear here.</span></pre>
+  </div>
+</main>
+
+<script>
+const tabText = document.getElementById('tabText');
+const tabPdf = document.getElementById('tabPdf');
+const jdText = document.getElementById('jdText');
+const jdPdf = document.getElementById('jdPdf');
+
+tabText.addEventListener('click', () => {
+  tabText.classList.add('active');
+  tabPdf.classList.remove('active');
+  jdText.style.display = 'block';
+  jdPdf.style.display = 'none';
+});
+
+tabPdf.addEventListener('click', () => {
+  tabPdf.classList.add('active');
+  tabText.classList.remove('active');
+  jdText.style.display = 'none';
+  jdPdf.style.display = 'block';
+});
+
+const tailorBtn = document.getElementById('tailorBtn');
+const statusLine = document.getElementById('statusLine');
+const outputCode = document.getElementById('outputCode');
+const stampBadge = document.getElementById('stampBadge');
+const copyBtn = document.getElementById('copyBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+
+let lastOutput = '';
+
+tailorBtn.addEventListener('click', async () => {
+  const resumeVal = document.getElementById('resumeInput').value.trim();
+  const usingPdf = tabPdf.classList.contains('active');
+  const jdVal = jdText.value.trim();
+  const pdfFile = jdPdf.files[0];
+
+  if (!resumeVal) {
+    setStatus('Paste your resume LaTeX first.', 'error');
+    return;
+  }
+  if (usingPdf && !pdfFile) {
+    setStatus('Choose a JD PDF file, or switch to "Paste text".', 'error');
+    return;
+  }
+  if (!usingPdf && !jdVal) {
+    setStatus('Paste the job description text first.', 'error');
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('resume_tex', resumeVal);
+  formData.append('model', document.getElementById('modelSelect').value);
+  if (usingPdf) {
+    formData.append('jd_pdf', pdfFile);
+  } else {
+    formData.append('jd_text', jdVal);
+  }
+
+  tailorBtn.disabled = true;
+  stampBadge.classList.remove('show');
+  setStatus('Calling Gemini — this can take a few seconds...', '');
+
+  try {
+    const res = await fetch('/api/tailor', { method: 'POST', body: formData });
+    const data = await res.json();
+
+    if (!res.ok) {
+      setStatus(data.detail || 'Something went wrong.', 'error');
+      return;
+    }
+
+    lastOutput = data.tailored_tex;
+    outputCode.textContent = lastOutput;
+    setStatus('Done. Review the output before compiling.', 'ok');
+    requestAnimationFrame(() => stampBadge.classList.add('show'));
+  } catch (err) {
+    setStatus('Network error: ' + err.message, 'error');
+  } finally {
+    tailorBtn.disabled = false;
+  }
+});
+
+copyBtn.addEventListener('click', async () => {
+  if (!lastOutput) return;
+  await navigator.clipboard.writeText(lastOutput);
+  copyBtn.textContent = 'Copied';
+  setTimeout(() => (copyBtn.textContent = 'Copy'), 1200);
+});
+
+downloadBtn.addEventListener('click', () => {
+  if (!lastOutput) return;
+  const blob = new Blob([lastOutput], { type: 'text/x-tex' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'tailored_resume.tex';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+function setStatus(msg, kind) {
+  statusLine.textContent = msg;
+  statusLine.className = 'status' + (kind ? ' ' + kind : '');
+}
+</script>
+
+</body>
+</html>
